@@ -8,20 +8,24 @@ import React, {
     useSyncExternalStore,
 } from "react";
 import { toast } from "sonner";
+import { useSession } from "@/lib/auth-client";
 import type { CartItem, CompareItem, Product } from "@/types/marketplace";
 
-const CART_STORAGE_KEY = "pixelmart_cart_v1";
-const COMPARE_STORAGE_KEY = "pixelmart_compare_v1";
 const MAX_COMPARE_ITEMS = 3;
 
 const EMPTY_CART: CartItem[] = [];
 const EMPTY_COMPARE: CompareItem[] = [];
 
 const storeListeners = new Set<() => void>();
-let cachedCartRaw: string | null = null;
-let cachedCart: CartItem[] = EMPTY_CART;
-let cachedCompareRaw: string | null = null;
-let cachedCompare: CompareItem[] = EMPTY_COMPARE;
+const snapshotCache = new Map<string, { raw: string | null; parsed: unknown }>();
+
+function getCartKey(userId: string) {
+    return `pixelmart_cart_${userId}`;
+}
+
+function getCompareKey(userId: string) {
+    return `pixelmart_compare_${userId}`;
+}
 
 function notifyStoreListeners() {
     storeListeners.forEach((listener) => listener());
@@ -31,7 +35,11 @@ function subscribeToStore(listener: () => void) {
     storeListeners.add(listener);
 
     const handleStorage = (event: StorageEvent) => {
-        if (event.key === CART_STORAGE_KEY || event.key === COMPARE_STORAGE_KEY) {
+        if (
+            event.key &&
+            (event.key.startsWith("pixelmart_cart_") ||
+                event.key.startsWith("pixelmart_compare_"))
+        ) {
             listener();
         }
     };
@@ -48,57 +56,32 @@ function subscribeToStore(listener: () => void) {
     };
 }
 
-function getCartSnapshot(): CartItem[] {
-    if (typeof window === "undefined") return EMPTY_CART;
+function readCachedList<T>(key: string, emptyFallback: T[]): T[] {
+    if (typeof window === "undefined") return emptyFallback;
     try {
-        const raw = window.localStorage.getItem(CART_STORAGE_KEY);
-        if (raw === cachedCartRaw) return cachedCart;
-        cachedCartRaw = raw;
+        const raw = window.localStorage.getItem(key);
+        const cached = snapshotCache.get(key);
+        if (cached && cached.raw === raw) {
+            return cached.parsed as T[];
+        }
         if (!raw) {
-            cachedCart = EMPTY_CART;
-            return cachedCart;
+            snapshotCache.set(key, { raw: null, parsed: emptyFallback });
+            return emptyFallback;
         }
         const parsed = JSON.parse(raw);
-        cachedCart = Array.isArray(parsed) ? parsed : EMPTY_CART;
-        return cachedCart;
+        const list = Array.isArray(parsed) ? (parsed as T[]) : emptyFallback;
+        snapshotCache.set(key, { raw, parsed: list });
+        return list;
     } catch {
-        return EMPTY_CART;
+        return emptyFallback;
     }
 }
 
-function getCompareSnapshot(): CompareItem[] {
-    if (typeof window === "undefined") return EMPTY_COMPARE;
-    try {
-        const raw = window.localStorage.getItem(COMPARE_STORAGE_KEY);
-        if (raw === cachedCompareRaw) return cachedCompare;
-        cachedCompareRaw = raw;
-        if (!raw) {
-            cachedCompare = EMPTY_COMPARE;
-            return cachedCompare;
-        }
-        const parsed = JSON.parse(raw);
-        cachedCompare = Array.isArray(parsed) ? parsed : EMPTY_COMPARE;
-        return cachedCompare;
-    } catch {
-        return EMPTY_COMPARE;
-    }
-}
-
-function writeCart(items: CartItem[]) {
+function writeCachedList<T>(key: string, items: T[]) {
     if (typeof window === "undefined") return;
     const raw = JSON.stringify(items);
-    cachedCartRaw = raw;
-    cachedCart = items;
-    window.localStorage.setItem(CART_STORAGE_KEY, raw);
-    notifyStoreListeners();
-}
-
-function writeCompare(items: CompareItem[]) {
-    if (typeof window === "undefined") return;
-    const raw = JSON.stringify(items);
-    cachedCompareRaw = raw;
-    cachedCompare = items;
-    window.localStorage.setItem(COMPARE_STORAGE_KEY, raw);
+    snapshotCache.set(key, { raw, parsed: items });
+    window.localStorage.setItem(key, raw);
     notifyStoreListeners();
 }
 
@@ -135,102 +118,153 @@ interface StoreContextValue {
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+    const { data: session } = useSession();
+    const userId = session?.user?.id || null;
+
+    const getUserCartSnapshot = useCallback((): CartItem[] => {
+        if (!userId) return EMPTY_CART;
+        return readCachedList<CartItem>(getCartKey(userId), EMPTY_CART);
+    }, [userId]);
+
+    const getUserCompareSnapshot = useCallback((): CompareItem[] => {
+        if (!userId) return EMPTY_COMPARE;
+        return readCachedList<CompareItem>(getCompareKey(userId), EMPTY_COMPARE);
+    }, [userId]);
+
     const cart = useSyncExternalStore(
         subscribeToStore,
-        getCartSnapshot,
+        getUserCartSnapshot,
         () => EMPTY_CART
     );
     const compareList = useSyncExternalStore(
         subscribeToStore,
-        getCompareSnapshot,
+        getUserCompareSnapshot,
         () => EMPTY_COMPARE
     );
 
-    const addToCart = useCallback((product: Product | CartItem) => {
-        const current = getCartSnapshot();
-        if (current.some((item) => item._id === product._id)) {
-            toast.info("This digital asset is already in your cart.");
-            return;
-        }
+    const addToCart = useCallback(
+        (product: Product | CartItem) => {
+            if (!userId) {
+                toast.info("Please log in to add digital assets to your cart.");
+                return;
+            }
+            const key = getCartKey(userId);
+            const current = readCachedList<CartItem>(key, EMPTY_CART);
+            if (current.some((item) => item._id === product._id)) {
+                toast.info("This digital asset is already in your cart.");
+                return;
+            }
 
-        const nextItem: CartItem = {
-            _id: product._id,
-            title: product.title,
-            thumbnail: product.thumbnail,
-            categoryName: product.categoryName,
-            sellerId: product.sellerId,
-            sellerName: product.sellerName,
-            price: product.price,
-            discountPrice: product.discountPrice ?? null,
-            fileType: product.fileType,
-            fileSize: product.fileSize,
-        };
+            const nextItem: CartItem = {
+                _id: product._id,
+                title: product.title,
+                thumbnail: product.thumbnail,
+                categoryName: product.categoryName,
+                sellerId: product.sellerId,
+                sellerName: product.sellerName,
+                price: product.price,
+                discountPrice: product.discountPrice ?? null,
+                fileType: product.fileType,
+                fileSize: product.fileSize,
+            };
 
-        writeCart([...current, nextItem]);
-        toast.success(`Added "${product.title}" to cart.`);
-    }, []);
+            writeCachedList(key, [...current, nextItem]);
+            toast.success(`Added "${product.title}" to cart.`);
+        },
+        [userId]
+    );
 
-    const removeFromCart = useCallback((productId: string) => {
-        const current = getCartSnapshot();
-        const next = current.filter((item) => item._id !== productId);
-        writeCart(next);
-        toast.info("Removed item from cart.");
-    }, []);
+    const removeFromCart = useCallback(
+        (productId: string) => {
+            if (!userId) return;
+            const key = getCartKey(userId);
+            const current = readCachedList<CartItem>(key, EMPTY_CART);
+            writeCachedList(
+                key,
+                current.filter((item) => item._id !== productId)
+            );
+            toast.info("Removed item from cart.");
+        },
+        [userId]
+    );
 
     const clearCart = useCallback(() => {
-        writeCart([]);
-    }, []);
+        if (!userId) return;
+        writeCachedList<CartItem>(getCartKey(userId), []);
+    }, [userId]);
 
     const isInCart = useCallback(
         (productId: string) => cart.some((item) => item._id === productId),
         [cart]
     );
 
-    const toggleCompare = useCallback((product: Product | CompareItem) => {
-        const current = getCompareSnapshot();
-        const exists = current.some((item) => item._id === product._id);
+    const toggleCompare = useCallback(
+        (product: Product | CompareItem) => {
+            if (!userId) {
+                toast.info("Please log in to compare digital assets.");
+                return;
+            }
+            const key = getCompareKey(userId);
+            const current = readCachedList<CompareItem>(key, EMPTY_COMPARE);
+            const exists = current.some((item) => item._id === product._id);
 
-        if (exists) {
-            writeCompare(current.filter((item) => item._id !== product._id));
-            toast.info("Removed from comparison.");
-            return;
-        }
+            if (exists) {
+                writeCachedList(
+                    key,
+                    current.filter((item) => item._id !== product._id)
+                );
+                toast.info("Removed from comparison.");
+                return;
+            }
 
-        if (current.length >= MAX_COMPARE_ITEMS) {
-            toast.error(`You can compare up to ${MAX_COMPARE_ITEMS} products at a time.`);
-            return;
-        }
+            if (current.length >= MAX_COMPARE_ITEMS) {
+                toast.error(
+                    `You can compare up to ${MAX_COMPARE_ITEMS} products at a time.`
+                );
+                return;
+            }
 
-        const nextItem: CompareItem = {
-            _id: product._id,
-            title: product.title,
-            thumbnail: product.thumbnail,
-            categoryName: product.categoryName,
-            sellerName: product.sellerName,
-            price: product.price,
-            discountPrice: product.discountPrice ?? null,
-            fileType: product.fileType,
-            fileSize: product.fileSize,
-            averageRating: product.averageRating ?? 0,
-            reviewCount: product.reviewCount ?? 0,
-            totalSales: product.totalSales ?? 0,
-            shortDescription: product.shortDescription ?? "",
-        };
+            const nextItem: CompareItem = {
+                _id: product._id,
+                title: product.title,
+                thumbnail: product.thumbnail,
+                categoryName: product.categoryName,
+                sellerName: product.sellerName,
+                price: product.price,
+                discountPrice: product.discountPrice ?? null,
+                fileType: product.fileType,
+                fileSize: product.fileSize,
+                averageRating: product.averageRating ?? 0,
+                reviewCount: product.reviewCount ?? 0,
+                totalSales: product.totalSales ?? 0,
+                shortDescription: product.shortDescription ?? "",
+            };
 
-        writeCompare([...current, nextItem]);
-        toast.success(
-            `Added to compare (${current.length + 1}/${MAX_COMPARE_ITEMS}).`
-        );
-    }, []);
+            writeCachedList(key, [...current, nextItem]);
+            toast.success(
+                `Added to compare (${current.length + 1}/${MAX_COMPARE_ITEMS}).`
+            );
+        },
+        [userId]
+    );
 
-    const removeFromCompare = useCallback((productId: string) => {
-        const current = getCompareSnapshot();
-        writeCompare(current.filter((item) => item._id !== productId));
-    }, []);
+    const removeFromCompare = useCallback(
+        (productId: string) => {
+            if (!userId) return;
+            const key = getCompareKey(userId);
+            const current = readCachedList<CompareItem>(key, EMPTY_COMPARE);
+            writeCachedList(
+                key,
+                current.filter((item) => item._id !== productId)
+            );
+        },
+        [userId]
+    );
 
     const clearCompare = useCallback(() => {
-        writeCompare([]);
-    }, []);
+        if (!userId) return;
+        writeCachedList<CompareItem>(getCompareKey(userId), []);
+    }, [userId]);
 
     const isInCompare = useCallback(
         (productId: string) => compareList.some((item) => item._id === productId),

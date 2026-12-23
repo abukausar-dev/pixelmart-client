@@ -60,23 +60,22 @@ export function Navbar() {
 
                 {/* Desktop Auth & Store Actions */}
                 <div className="hidden items-center gap-2.5 md:flex">
-                    {compareCount > 0 && (
-                        <Link
-                            href="/compare"
-                            aria-label={`Compare ${compareCount} products`}
-                            className="neo-btn bg-[#a78bfa] px-2.5 py-2 text-[#111827]"
-                        >
-                            <Scale className="h-4 w-4 text-[#111827]" />
-                            <span className="font-mono-data text-xs font-bold">
-                                {compareCount}
-                            </span>
-                        </Link>
-                    )}
-
                     {isPending ? (
                         <div className="h-9 w-36 animate-pulse rounded-lg border border-slate-300 bg-white/70" />
                     ) : user ? (
                         <>
+                            {compareCount > 0 && (
+                                <Link
+                                    href="/compare"
+                                    aria-label={`Compare ${compareCount} products`}
+                                    className="neo-btn bg-[#a78bfa] px-2.5 py-2 text-[#111827]"
+                                >
+                                    <Scale className="h-4 w-4 text-[#111827]" />
+                                    <span className="font-mono-data text-xs font-bold">
+                                        {compareCount}
+                                    </span>
+                                </Link>
+                            )}
                             <Link
                                 href="/checkout"
                                 aria-label={`Shopping cart with ${cartCount} items`}
@@ -159,7 +158,7 @@ export function Navbar() {
                             </Link>
                         ))}
 
-                        {compareCount > 0 && (
+                        {!isPending && user && compareCount > 0 && (
                             <Link
                                 href="/compare"
                                 onClick={() => setMobileOpen(false)}
