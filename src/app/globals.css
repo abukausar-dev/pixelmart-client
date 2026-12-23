@@ -281,6 +281,26 @@
     letter-spacing: -0.025em;
     color: var(--pm-ink);
   }
+
+  .category-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: pm-category-scroll 28s linear infinite;
+    will-change: transform;
+  }
+
+  .category-marquee:hover .category-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes pm-category-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -289,5 +309,9 @@
   .neo-btn {
     transition: none;
     transform: none !important;
+  }
+
+  .category-marquee-track {
+    animation: none;
   }
 }

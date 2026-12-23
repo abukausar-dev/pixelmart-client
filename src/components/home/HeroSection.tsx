@@ -1,30 +1,139 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
     ArrowRight,
+    BookOpen,
     CheckCircle2,
     Code2,
     Layers,
+    Layout,
     Palette,
+    Presentation,
     ShieldCheck,
     Sparkles,
+    Star,
 } from "lucide-react";
 import { SearchBar } from "@/components/shared/SearchBar";
 import { CINEMATIC_EASE } from "@/components/motion/MotionPrimitives";
 
+const STUDIO_SLIDES = [
+    {
+        category: "UI Kits & Design Systems",
+        slug: "ui-kits",
+        title: "Monolith SaaS Design System",
+        subtitle: "1,400+ Figma auto-layout components & variables",
+        format: "FIG",
+        price: "$59",
+        rating: "4.9",
+        accent: "#facc15",
+        badgeText: "#111827",
+        snippetHeader: "// Figma Tokens",
+        snippetLine1: "radius: 12px",
+        snippetLine2: "shadow: 4px 4px",
+        icon: Layers,
+    },
+    {
+        category: "Website Templates",
+        slug: "website-templates",
+        title: "Swiss Editorial Portfolio",
+        subtitle: "Next.js 16 App Router + Framer Motion reveals",
+        format: "TSX",
+        price: "$49",
+        rating: "5.0",
+        accent: "#2dd4bf",
+        badgeText: "#111827",
+        snippetHeader: "// app/page.tsx",
+        snippetLine1: "export default",
+        snippetLine2: "EditorialSite()",
+        icon: Layout,
+    },
+    {
+        category: "Source Code Packages",
+        slug: "source-code",
+        title: "Pulse Next.js SaaS Starter",
+        subtitle: "Stripe billing, RBAC auth & MongoDB analytics",
+        format: "ZIP",
+        price: "$99",
+        rating: "5.0",
+        accent: "#a78bfa",
+        badgeText: "#111827",
+        snippetHeader: "// server/api.ts",
+        snippetLine1: "verifyToken()",
+        snippetLine2: "verifyAdmin()",
+        icon: Code2,
+    },
+    {
+        category: "Graphics & Illustrations",
+        slug: "graphics-illustrations",
+        title: "Forma 3D & Vector Icons",
+        subtitle: "320 geometric SVG icons + 2K transparent PNGs",
+        format: "SVG",
+        price: "$29",
+        rating: "4.9",
+        accent: "#ff6b6b",
+        badgeText: "#111827",
+        snippetHeader: "// assets/icons",
+        snippetLine1: "stroke: 1.5px",
+        snippetLine2: "grid: 24x24px",
+        icon: Palette,
+    },
+    {
+        category: "E-Books & Guides",
+        slug: "ebooks-guides",
+        title: "Production TypeScript Guide",
+        subtitle: "260-page full-stack architecture handbook",
+        format: "PDF",
+        price: "$24",
+        rating: "4.8",
+        accent: "#4f46e5",
+        badgeText: "#ffffff",
+        snippetHeader: "// Chapter 04",
+        snippetLine1: "MongoDB",
+        snippetLine2: "Aggregations",
+        icon: BookOpen,
+    },
+    {
+        category: "Presentation Templates",
+        slug: "presentations",
+        title: "Series A Investor Pitch Deck",
+        subtitle: "80 modular slides with traction & GTM charts",
+        format: "FIG",
+        price: "$45",
+        rating: "4.9",
+        accent: "#facc15",
+        badgeText: "#111827",
+        snippetHeader: "// Deck v2.0",
+        snippetLine1: "16:9 Widescreen",
+        snippetLine2: "80 Master Slides",
+        icon: Presentation,
+    },
+];
+
 export function HeroSection() {
     const heroRef = useRef<HTMLElement>(null);
+    const [videoReady, setVideoReady] = useState(false);
+    const [activeSlide, setActiveSlide] = useState(0);
+    const [isPaused, setIsPaused] = useState(false);
     const { scrollYProgress } = useScroll({
         target: heroRef,
         offset: ["start start", "end start"],
     });
 
+    // Cycle category-wise studio preview smoothly every 2.8 seconds (pauses on hover)
+    useEffect(() => {
+        if (isPaused) return;
+        const timer = window.setInterval(() => {
+            setActiveSlide((prev) => (prev + 1) % STUDIO_SLIDES.length);
+        }, 2800);
+        return () => window.clearInterval(timer);
+    }, [isPaused]);
+
     // Subtle scroll-linked parallax offsets for floating asset pills
-    const pillTopY = useTransform(scrollYProgress, [0, 1], [0, -28]);
-    const pillBottomY = useTransform(scrollYProgress, [0, 1], [0, 24]);
+    const pillTopY = useTransform(scrollYProgress, [0, 1], [0, -24]);
+    const pillBottomY = useTransform(scrollYProgress, [0, 1], [0, 20]);
 
     return (
         <section
@@ -125,12 +234,12 @@ export function HeroSection() {
                         initial={{ opacity: 0, y: 24 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.65, delay: 0.1, ease: CINEMATIC_EASE }}
-                        className="relative lg:col-span-5"
+                        className="relative py-4 lg:col-span-5"
                     >
                         {/* Top Scroll-Linked Parallax Asset Pill */}
                         <motion.div
                             style={{ y: pillTopY }}
-                            className="neo-card absolute -left-3 -top-5 z-20 hidden items-center gap-2 bg-[#2dd4bf] px-3.5 py-2 sm:inline-flex"
+                            className="neo-card absolute -left-3 -top-2 z-20 hidden items-center gap-2 bg-[#2dd4bf] px-3.5 py-2 sm:inline-flex"
                         >
                             <Palette className="h-4 w-4 text-[#111827]" />
                             <span className="font-mono-data text-xs font-bold text-[#111827]">
@@ -139,7 +248,11 @@ export function HeroSection() {
                         </motion.div>
 
                         {/* Live Studio Preview Window */}
-                        <div className="neo-card overflow-hidden bg-white">
+                        <div
+                            className="neo-card overflow-hidden bg-white"
+                            onMouseEnter={() => setIsPaused(true)}
+                            onMouseLeave={() => setIsPaused(false)}
+                        >
                             {/* Window Chrome Header */}
                             <div className="flex items-center justify-between border-b-[1.5px] border-[#111827] bg-[#f6f4ee] px-4 py-2.5">
                                 <div className="flex items-center gap-1.5">
@@ -151,19 +264,146 @@ export function HeroSection() {
                                     STUDIO_PREVIEW.MP4
                                 </span>
                                 <span className="neo-badge bg-[#2dd4bf] px-2 py-0.5 text-[10px] text-[#111827]">
-                                    LIVE
+                                    0{activeSlide + 1}/0{STUDIO_SLIDES.length}
                                 </span>
                             </div>
 
-                            {/* Video Viewport with Crisp Architectural Studio Backdrop */}
-                            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#111827]">
+                            {/* Studio Showcase Viewport (60fps GPU Horizontal Track + Subtle Video Layer) */}
+                            <div
+                                className="relative aspect-[16/10] w-full overflow-hidden bg-[#111827]"
+                                style={{
+                                    backgroundImage:
+                                        "radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px)",
+                                    backgroundSize: "18px 18px",
+                                }}
+                            >
+                                {/* Layer 1: All 6 slides mounted in a single GPU-composited track (zero remount, zero ghosting) */}
+                                <motion.div
+                                    className="flex h-full w-full will-change-transform"
+                                    animate={{ x: `-${activeSlide * 100}%` }}
+                                    transition={{
+                                        type: "spring",
+                                        stiffness: 200,
+                                        damping: 28,
+                                        mass: 0.9,
+                                    }}
+                                >
+                                    {STUDIO_SLIDES.map((slide) => {
+                                        const SlideIcon = slide.icon;
+                                        return (
+                                            <div
+                                                key={slide.slug}
+                                                className="flex h-full w-full shrink-0 flex-col justify-between gap-2.5 p-4"
+                                            >
+                                                {/* Top Mini Studio Cards */}
+                                                <div className="grid grid-cols-12 gap-2.5">
+                                                    <div
+                                                        className="col-span-7 rounded-lg border-[1.5px] border-[#111827] bg-[#f6f4ee] p-3"
+                                                        style={{
+                                                            boxShadow: `3px 3px 0px ${slide.accent}`,
+                                                        }}
+                                                    >
+                                                        <div className="flex items-center justify-between gap-1">
+                                                            <span className="inline-flex items-center gap-1 truncate font-mono-data text-[10px] font-bold uppercase text-[#111827]">
+                                                                <SlideIcon className="h-3 w-3 shrink-0 text-[#4f46e5]" />
+                                                                <span className="truncate">
+                                                                    {slide.category}
+                                                                </span>
+                                                            </span>
+                                                            <span className="inline-flex shrink-0 items-center gap-0.5 font-mono-data text-[10px] font-bold text-[#111827]">
+                                                                <Star className="h-3 w-3 fill-[#facc15] text-[#111827]" />
+                                                                {slide.rating}
+                                                            </span>
+                                                        </div>
+                                                        <p className="mt-2 truncate font-display text-xs font-bold text-[#111827]">
+                                                            {slide.title}
+                                                        </p>
+                                                        <p className="mt-0.5 line-clamp-1 text-[10px] text-slate-600">
+                                                            {slide.subtitle}
+                                                        </p>
+                                                        <div className="mt-2.5 flex items-center gap-1.5">
+                                                            <span className="h-3.5 w-3.5 rounded border border-[#111827] bg-[#4f46e5]" />
+                                                            <span className="h-3.5 w-3.5 rounded border border-[#111827] bg-[#facc15]" />
+                                                            <span className="h-3.5 w-3.5 rounded border border-[#111827] bg-[#2dd4bf]" />
+                                                            <span className="h-3.5 w-3.5 rounded border border-[#111827] bg-[#ff6b6b]" />
+                                                            <span className="ml-auto font-mono-data text-xs font-bold text-[#111827]">
+                                                                {slide.price}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+
+                                                    <div
+                                                        className="col-span-5 flex flex-col justify-between rounded-lg border-[1.5px] bg-slate-900/95 p-3 font-mono-data text-[10px] text-slate-200"
+                                                        style={{ borderColor: slide.accent }}
+                                                    >
+                                                        <div>
+                                                            <p
+                                                                className="font-bold"
+                                                                style={{ color: slide.accent }}
+                                                            >
+                                                                {slide.snippetHeader}
+                                                            </p>
+                                                            <p className="mt-1 text-slate-400">
+                                                                {slide.snippetLine1}
+                                                            </p>
+                                                            <p className="text-white">
+                                                                {slide.snippetLine2}
+                                                            </p>
+                                                        </div>
+                                                        <div className="mt-2 flex items-center justify-between border-t border-slate-700 pt-1.5 text-[9px] text-slate-300">
+                                                            <span>{slide.format}</span>
+                                                            <span className="text-[#2dd4bf]">
+                                                                VERIFIED
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Bottom Category Highlight Strip */}
+                                                <div className="grid grid-cols-2 gap-2.5">
+                                                    <Link
+                                                        href={`/explore?category=${slide.slug}`}
+                                                        className="rounded-lg border-[1.5px] border-[#111827] bg-white/95 p-2.5 transition-colors hover:bg-[#f6f4ee]"
+                                                    >
+                                                        <p className="font-mono-data text-[10px] font-bold uppercase text-[#4f46e5]">
+                                                            CATEGORY PREVIEW
+                                                        </p>
+                                                        <p className="mt-0.5 truncate text-xs font-bold text-[#111827]">
+                                                            {slide.category}
+                                                        </p>
+                                                    </Link>
+                                                    <div
+                                                        className="rounded-lg border-[1.5px] border-[#111827] p-2.5"
+                                                        style={{
+                                                            backgroundColor: slide.accent,
+                                                            color: slide.badgeText,
+                                                        }}
+                                                    >
+                                                        <p className="font-mono-data text-[10px] font-bold uppercase opacity-85">
+                                                            INSTANT LICENSE
+                                                        </p>
+                                                        <p className="mt-0.5 truncate text-xs font-bold">
+                                                            Protected {slide.format} Delivery
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </motion.div>
+
+                                {/* Layer 2: Optional Subtle Auto-Looping Muted Video (Fades in only when playable) */}
                                 <video
                                     autoPlay
                                     loop
                                     muted
                                     playsInline
+                                    onCanPlay={() => setVideoReady(true)}
+                                    onError={() => setVideoReady(false)}
                                     aria-label="PixelMart digital asset studio showcase"
-                                    className="h-full w-full object-cover opacity-85"
+                                    className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+                                        videoReady ? "opacity-20 mix-blend-screen" : "opacity-0"
+                                    }`}
                                 >
                                     <source
                                         src="https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-futuristic-devices-99786-large.mp4"
@@ -171,34 +411,36 @@ export function HeroSection() {
                                     />
                                 </video>
 
-                                {/* Editorial Overlay Grid & Asset Preview Cards */}
-                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111827]/90 via-[#111827]/25 to-transparent p-4 flex flex-col justify-end">
-                                    <div className="grid grid-cols-2 gap-2.5">
-                                        <div className="rounded-lg border-[1.5px] border-[#111827] bg-white/95 p-2.5">
-                                            <p className="font-mono-data text-[10px] font-bold uppercase text-[#4f46e5]">
-                                                UI KITS & TEMPLATES
-                                            </p>
-                                            <p className="mt-0.5 text-xs font-bold text-[#111827]">
-                                                Production React + Figma
-                                            </p>
-                                        </div>
-                                        <div className="rounded-lg border-[1.5px] border-[#111827] bg-[#facc15] p-2.5">
-                                            <p className="font-mono-data text-[10px] font-bold uppercase text-[#111827]">
-                                                INSTANT LICENSE
-                                            </p>
-                                            <p className="mt-0.5 text-xs font-bold text-[#111827]">
-                                                Protected ZIP Delivery
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
+                                {/* Smooth GPU Slide Progress Bar */}
+                                {!isPaused && (
+                                    <motion.div
+                                        key={activeSlide}
+                                        initial={{ scaleX: 0 }}
+                                        animate={{ scaleX: 1 }}
+                                        transition={{ duration: 2.8, ease: "linear" }}
+                                        className="pointer-events-none absolute bottom-0 left-0 right-0 h-1 origin-left bg-[#facc15]"
+                                    />
+                                )}
                             </div>
 
-                            {/* Window Footer Strip */}
+                            {/* Window Footer Strip with Interactive Category Slide Dots */}
                             <div className="flex items-center justify-between border-t-[1.5px] border-[#111827] bg-white px-4 py-3 text-xs">
-                                <span className="font-mono-data font-bold text-[#111827]">
-                                    6 ASSET CATEGORIES
-                                </span>
+                                <div className="flex items-center gap-1.5" role="tablist" aria-label="Category preview slides">
+                                    {STUDIO_SLIDES.map((slide, idx) => (
+                                        <button
+                                            key={slide.slug}
+                                            type="button"
+                                            onClick={() => setActiveSlide(idx)}
+                                            aria-label={`Preview ${slide.category}`}
+                                            title={slide.category}
+                                            className={`h-2.5 rounded-full border border-[#111827] transition-all ${
+                                                idx === activeSlide
+                                                    ? "w-6 bg-[#4f46e5]"
+                                                    : "w-2.5 bg-slate-200 hover:bg-[#facc15]"
+                                            }`}
+                                        />
+                                    ))}
+                                </div>
                                 <span className="font-mono-data font-semibold text-slate-600">
                                     ZIP · FIG · PDF · TSX
                                 </span>
@@ -208,7 +450,7 @@ export function HeroSection() {
                         {/* Bottom Scroll-Linked Parallax Asset Pill */}
                         <motion.div
                             style={{ y: pillBottomY }}
-                            className="neo-card absolute -bottom-5 -right-2 z-20 hidden items-center gap-2 bg-[#a78bfa] px-3.5 py-2 sm:inline-flex"
+                            className="neo-card absolute -bottom-2 -right-2 z-20 hidden items-center gap-2 bg-[#a78bfa] px-3.5 py-2 sm:inline-flex"
                         >
                             <Code2 className="h-4 w-4 text-[#111827]" />
                             <span className="font-mono-data text-xs font-bold text-[#111827]">

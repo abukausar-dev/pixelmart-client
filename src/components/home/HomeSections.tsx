@@ -5,11 +5,16 @@ import Link from "next/link";
 import {
     ArrowRight,
     BadgeCheck,
+    BookOpen,
+    Code2,
     CreditCard,
     Download,
     Flame,
     Layers,
+    Layout,
     Package,
+    Palette,
+    Presentation,
     Quote,
     ShieldCheck,
     Sparkles,
@@ -60,6 +65,15 @@ const CATEGORY_COLORS = [
     { bg: "bg-[#4f46e5]", text: "text-white" },
     { bg: "bg-white", text: "text-[#111827]" },
 ];
+
+const CATEGORY_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+    Layout,
+    Figma: Layers,
+    Code2,
+    Palette,
+    BookOpen,
+    Presentation,
+};
 
 const WHY_CHOOSE_ITEMS = [
     {
@@ -210,10 +224,10 @@ export function HomeSections() {
 
     return (
         <div className="divide-y-[1.5px] divide-[#111827]">
-            {/* 2. Color-Blocked Architectural Category Shelf (Original Swiss Editorial — No Black Marquee) */}
+            {/* 2. Color-Blocked Architectural Category Shelf (Full-Bleed Desktop Marquee + 2-Col Mobile Grid) */}
             <section className="bg-white py-14 sm:py-16">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <CinematicReveal>
+                <CinematicReveal>
+                    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                             <div>
                                 <span className="neo-badge bg-[#f6f4ee] text-[#111827]">
@@ -242,21 +256,27 @@ export function HomeSections() {
                                 ))}
                             </div>
                         ) : categories.length > 0 ? (
-                            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+                            /* Mobile: Clean 2-column side-by-side grid */
+                            <div className="grid grid-cols-2 gap-4 md:hidden">
                                 {categories.slice(0, 6).map((cat, idx) => {
                                     const palette =
                                         CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
+                                    const CatIcon =
+                                        CATEGORY_ICON_MAP[cat.icon || ""] || Layers;
                                     return (
                                         <Link
                                             key={cat._id}
                                             href={`/explore?category=${encodeURIComponent(
                                                 cat.slug
                                             )}`}
-                                            className={`neo-card neo-card-hover flex h-36 flex-col justify-between p-4 ${palette.bg} ${palette.text}`}
+                                            className={`neo-card neo-card-hover flex h-40 flex-col justify-between p-4 ${palette.bg} ${palette.text}`}
                                         >
-                                            <span className="font-mono-data text-xs font-bold opacity-80">
-                                                0{idx + 1}
-                                            </span>
+                                            <div className="flex items-center justify-between">
+                                                <span className="font-mono-data text-xs font-bold opacity-80">
+                                                    0{idx + 1}
+                                                </span>
+                                                <CatIcon className="h-5 w-5 opacity-90" />
+                                            </div>
                                             <div>
                                                 <h3 className="text-base font-bold leading-tight">
                                                     {cat.name}
@@ -271,13 +291,66 @@ export function HomeSections() {
                                 })}
                             </div>
                         ) : (
-                            <p className="text-sm text-slate-600">
-                                Categories will appear automatically once the API server is
-                                running.
-                            </p>
+                            <div className="neo-card bg-[#f6f4ee] p-6 text-center">
+                                <p className="text-sm font-semibold text-[#111827]">
+                                    Categories will appear automatically once the API
+                                    server is running.
+                                </p>
+                            </div>
                         )}
-                    </CinematicReveal>
-                </div>
+                    </div>
+
+                    {/* Tablet & Desktop: Full-Width Edge-to-Edge Infinite Marquee */}
+                    {!isLoading && categories.length > 0 && (
+                        <div className="category-marquee hidden w-full overflow-hidden py-3 md:block">
+                            <div className="category-marquee-track">
+                                {[0, 1].map((dupIndex) => (
+                                    <div
+                                        key={dupIndex}
+                                        aria-hidden={dupIndex === 1}
+                                        className="flex shrink-0 gap-4 pr-4"
+                                    >
+                                        {categories.slice(0, 6).map((cat, idx) => {
+                                            const palette =
+                                                CATEGORY_COLORS[
+                                                    idx % CATEGORY_COLORS.length
+                                                ];
+                                            const CatIcon =
+                                                CATEGORY_ICON_MAP[cat.icon || ""] ||
+                                                Layers;
+                                            return (
+                                                <Link
+                                                    key={`${dupIndex}-${cat._id}`}
+                                                    href={`/explore?category=${encodeURIComponent(
+                                                        cat.slug
+                                                    )}`}
+                                                    tabIndex={dupIndex === 1 ? -1 : 0}
+                                                    className={`neo-card neo-card-hover flex h-40 w-[240px] shrink-0 flex-col justify-between p-4 ${palette.bg} ${palette.text}`}
+                                                >
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="font-mono-data text-xs font-bold opacity-80">
+                                                            0{idx + 1}
+                                                        </span>
+                                                        <CatIcon className="h-5 w-5 opacity-90" />
+                                                    </div>
+                                                    <div>
+                                                        <h3 className="text-base font-bold leading-tight">
+                                                            {cat.name}
+                                                        </h3>
+                                                        <span className="mt-1.5 inline-flex items-center gap-1 font-mono-data text-[11px] font-bold uppercase opacity-85">
+                                                            Explore
+                                                            <ArrowRight className="h-3 w-3" />
+                                                        </span>
+                                                    </div>
+                                                </Link>
+                                            );
+                                        })}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </CinematicReveal>
             </section>
 
             {/* 3. Featured Products (6 Approved Products via MongoDB .limit(6)) */}
@@ -681,17 +754,17 @@ export function HomeSections() {
                                 </p>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-3">
+                            <div className="flex shrink-0 flex-wrap items-center gap-3 sm:flex-nowrap">
                                 <Link
                                     href="/become-a-seller"
-                                    className="neo-btn neo-btn-dark px-6 py-3.5 text-base"
+                                    className="neo-btn neo-btn-dark whitespace-nowrap px-6 py-3.5 text-base"
                                 >
                                     Apply to Become a Seller
                                     <ArrowRight className="h-4 w-4" />
                                 </Link>
                                 <Link
                                     href="/explore"
-                                    className="neo-btn neo-btn-outline px-6 py-3.5 text-base"
+                                    className="neo-btn neo-btn-outline whitespace-nowrap px-6 py-3.5 text-base"
                                 >
                                     Explore Store
                                 </Link>
