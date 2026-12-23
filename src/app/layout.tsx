@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "sonner";
+import { StoreProvider } from "@/context/StoreContext";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -36,8 +37,10 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased selection:bg-[#facc15] selection:text-[#111827]">
-        {children}
-        <Toaster richColors position="top-right" closeButton />
+        <StoreProvider>
+          {children}
+          <Toaster richColors position="top-right" closeButton />
+        </StoreProvider>
       </body>
     </html>
   );

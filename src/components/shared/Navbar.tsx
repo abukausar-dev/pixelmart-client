@@ -4,8 +4,9 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Scale, ShoppingCart, X } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
+import { useStore } from "@/context/StoreContext";
 import { SessionUser } from "@/types/user";
 import { PixelMartLogo } from "./BrandAndProgress";
 
@@ -19,6 +20,7 @@ export function Navbar() {
     const pathname = usePathname();
     const router = useRouter();
     const { data: session, isPending } = useSession();
+    const { cartCount, compareCount } = useStore();
     const [mobileOpen, setMobileOpen] = useState(false);
 
     const user = session?.user as SessionUser | undefined;
@@ -56,12 +58,39 @@ export function Navbar() {
                     })}
                 </nav>
 
-                {/* Desktop Auth Actions */}
-                <div className="hidden items-center gap-3 md:flex">
+                {/* Desktop Auth & Store Actions */}
+                <div className="hidden items-center gap-2.5 md:flex">
+                    {compareCount > 0 && (
+                        <Link
+                            href="/compare"
+                            aria-label={`Compare ${compareCount} products`}
+                            className="neo-btn bg-[#a78bfa] px-2.5 py-2 text-[#111827]"
+                        >
+                            <Scale className="h-4 w-4 text-[#111827]" />
+                            <span className="font-mono-data text-xs font-bold">
+                                {compareCount}
+                            </span>
+                        </Link>
+                    )}
+
                     {isPending ? (
                         <div className="h-9 w-36 animate-pulse rounded-lg border border-slate-300 bg-white/70" />
                     ) : user ? (
                         <>
+                            <Link
+                                href="/checkout"
+                                aria-label={`Shopping cart with ${cartCount} items`}
+                                title="View Cart & Checkout"
+                                className="neo-btn bg-[#2dd4bf] px-3 py-2 text-[#111827]"
+                            >
+                                <ShoppingCart className="h-4 w-4 text-[#111827]" strokeWidth={2.25} />
+                                <span>Cart</span>
+                                {cartCount > 0 && (
+                                    <span className="font-mono-data rounded-full border border-[#111827] bg-[#facc15] px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#111827]">
+                                        {cartCount}
+                                    </span>
+                                )}
+                            </Link>
                             <Link href={dashboardHref} className="neo-btn neo-btn-yellow py-2">
                                 <LayoutDashboard className="h-4 w-4" />
                                 Dashboard
@@ -87,15 +116,32 @@ export function Navbar() {
                     )}
                 </div>
 
-                {/* Mobile Toggle */}
-                <button
-                    type="button"
-                    onClick={() => setMobileOpen((prev) => !prev)}
-                    className="neo-btn neo-btn-outline p-2 md:hidden"
-                    aria-label="Toggle navigation menu"
-                >
-                    {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-                </button>
+                {/* Mobile Store & Menu Toggle */}
+                <div className="flex items-center gap-2 md:hidden">
+                    {!isPending && user && (
+                        <Link
+                            href="/checkout"
+                            aria-label={`Shopping cart with ${cartCount} items`}
+                            className="neo-btn bg-[#2dd4bf] px-2.5 py-2 text-[#111827]"
+                        >
+                            <ShoppingCart className="h-4 w-4 text-[#111827]" strokeWidth={2.25} />
+                            {cartCount > 0 && (
+                                <span className="font-mono-data rounded-full border border-[#111827] bg-[#facc15] px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#111827]">
+                                    {cartCount}
+                                </span>
+                            )}
+                        </Link>
+                    )}
+
+                    <button
+                        type="button"
+                        onClick={() => setMobileOpen((prev) => !prev)}
+                        className="neo-btn neo-btn-outline p-2"
+                        aria-label="Toggle navigation menu"
+                    >
+                        {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                    </button>
+                </div>
             </div>
 
             {/* Mobile Dropdown Panel */}
@@ -112,6 +158,22 @@ export function Navbar() {
                                 {item.label}
                             </Link>
                         ))}
+
+                        {compareCount > 0 && (
+                            <Link
+                                href="/compare"
+                                onClick={() => setMobileOpen(false)}
+                                className="flex items-center justify-between rounded-lg border-[1.5px] border-[#111827] bg-[#a78bfa] px-3.5 py-2.5 text-sm font-semibold text-[#111827]"
+                            >
+                                <span className="inline-flex items-center gap-2">
+                                    <Scale className="h-4 w-4" />
+                                    Compare Products
+                                </span>
+                                <span className="font-mono-data text-xs font-bold">
+                                    {compareCount}/3
+                                </span>
+                            </Link>
+                        )}
 
                         <div className="mt-2 flex flex-col gap-2 border-t border-slate-300 pt-3">
                             {user ? (
