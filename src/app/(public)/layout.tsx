@@ -2,6 +2,7 @@ import React, { Suspense } from "react";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
 import { ScrollProgressBar } from "@/components/shared/BrandAndProgress";
+import { FloatingAiChatbot } from "@/components/shared/FloatingAiChatbot";
 
 export default function PublicLayout({
     children,
@@ -20,6 +21,7 @@ export default function PublicLayout({
             </Suspense>
             <main className="flex-1">{children}</main>
             <Footer />
+            <FloatingAiChatbot />
         </div>
     );
 }
