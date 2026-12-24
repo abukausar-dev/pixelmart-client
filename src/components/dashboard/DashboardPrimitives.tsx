@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 
 interface KpiCardProps {
     title: string;
@@ -6,11 +7,13 @@ interface KpiCardProps {
     subtitle?: string;
     icon: React.ComponentType<{ className?: string }>;
     highlight?: boolean;
+    href?: string;
 }
 
 /**
  * STACK-inspired Neo-Brutalist KPI card.
  * Yellow (#FACC15) highlight is reserved for the primary KPI card only (DESIGN.md).
+ * When `href` is provided, the entire card acts as a clickable navigation link.
  */
 export function KpiCard({
     title,
@@ -18,13 +21,10 @@ export function KpiCard({
     subtitle,
     icon: Icon,
     highlight = false,
+    href,
 }: KpiCardProps) {
-    return (
-        <div
-            className={`neo-card flex flex-col justify-between p-5 ${
-                highlight ? "bg-[#facc15] text-[#111827]" : "bg-white text-[#111827]"
-            }`}
-        >
+    const content = (
+        <>
             <div className="flex items-center justify-between gap-2">
                 <span className="font-mono-data text-xs font-bold uppercase tracking-wider opacity-80">
                     {title}
@@ -46,8 +46,22 @@ export function KpiCard({
                     <p className="mt-1 text-xs font-medium opacity-75">{subtitle}</p>
                 )}
             </div>
-        </div>
+        </>
     );
+
+    const baseClasses = `neo-card flex flex-col justify-between p-5 ${
+        highlight ? "bg-[#facc15] text-[#111827]" : "bg-white text-[#111827]"
+    }`;
+
+    if (href) {
+        return (
+            <Link href={href} className={`${baseClasses} neo-card-hover block`}>
+                {content}
+            </Link>
+        );
+    }
+
+    return <div className={baseClasses}>{content}</div>;
 }
 
 interface DashboardHeaderProps {

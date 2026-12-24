@@ -112,6 +112,9 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
         return pathname === href || pathname.startsWith(`${href}/`);
     };
 
+    const activeNavItem = navItems.find((item) => isItemActive(item.href));
+    const currentSectionLabel = activeNavItem?.label || "Overview";
+
     const sidebarNav = (
         <div className="flex h-full flex-col">
             <div className="flex h-16 items-center justify-between border-b-[1.5px] border-[#111827] px-5">
@@ -165,7 +168,7 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
                 })}
             </nav>
 
-            <div className="space-y-2 border-t-[1.5px] border-[#111827] p-4">
+            <div className="border-t-[1.5px] border-[#111827] p-4">
                 <Link
                     href="/"
                     onClick={() => setMobileOpen(false)}
@@ -174,14 +177,6 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
                     <Home className="h-4 w-4" />
                     Back to Storefront
                 </Link>
-                <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="neo-btn neo-btn-dark w-full justify-start py-2 text-xs"
-                >
-                    <LogOut className="h-4 w-4" />
-                    Sign Out
-                </button>
             </div>
         </div>
     );
@@ -219,31 +214,70 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
                         >
                             <Menu className="h-5 w-5" />
                         </button>
-                        <span className={`neo-badge hidden sm:inline-flex ${meta.badgeClass}`}>
-                            {meta.label}
-                        </span>
+                        <div className="hidden items-center gap-2 font-mono-data text-xs font-bold uppercase tracking-wider sm:flex">
+                            <span className="text-slate-500">{role}</span>
+                            <span className="text-slate-400">/</span>
+                            <span className="text-[#111827]">{currentSectionLabel}</span>
+                        </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-3">
                         <Link
                             href="/explore"
                             className="neo-btn neo-btn-outline py-1.5 text-xs"
                         >
                             Explore Store
                         </Link>
+
                         {user && (
-                            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border-[1.5px] border-[#111827] bg-[#facc15] font-display text-xs font-bold text-[#111827]">
-                                {user.image ? (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img
-                                        src={user.image}
-                                        alt={user.name}
-                                        className="h-full w-full object-cover"
-                                    />
-                                ) : (
-                                    user.name.slice(0, 2).toUpperCase()
-                                )}
-                            </div>
+                            <>
+                                <span
+                                    className="hidden h-6 w-[1.5px] bg-[#111827]/15 sm:block"
+                                    aria-hidden="true"
+                                />
+                                <Link
+                                    href={
+                                        role === "admin"
+                                            ? "/profile"
+                                            : `/dashboard/${role}/profile`
+                                    }
+                                    className="group flex items-center gap-2.5 rounded-xl px-2 py-1 transition-colors hover:bg-[#f6f4ee]"
+                                >
+                                    <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-[#111827] bg-[#facc15] font-display text-xs font-bold text-[#111827]">
+                                        {user.image ? (
+                                            // eslint-disable-next-line @next/next/no-img-element
+                                            <img
+                                                src={user.image}
+                                                alt={user.name}
+                                                className="h-full w-full object-cover"
+                                            />
+                                        ) : (
+                                            user.name.slice(0, 2).toUpperCase()
+                                        )}
+                                    </div>
+                                    <div className="hidden text-left sm:block">
+                                        <p className="max-w-[120px] truncate text-sm font-bold leading-none text-[#111827] group-hover:text-[#4f46e5]">
+                                            {user.name}
+                                        </p>
+                                        <p className="mt-1 flex items-center gap-1.5 font-mono-data text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                                            <span
+                                                className={`inline-block h-2 w-2 rounded-full border border-[#111827] ${meta.badgeClass}`}
+                                            />
+                                            {user.role || role}
+                                        </p>
+                                    </div>
+                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={handleLogout}
+                                    aria-label="Logout"
+                                    title="Logout"
+                                    className="neo-btn bg-[#ff6b6b] px-3 py-1.5 text-xs text-[#111827] hover:bg-[#ef4444] hover:text-white"
+                                >
+                                    <LogOut className="h-4 w-4" />
+                                    <span className="hidden sm:inline">Logout</span>
+                                </button>
+                            </>
                         )}
                     </div>
                 </header>
