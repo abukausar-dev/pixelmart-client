@@ -14,6 +14,7 @@ import {
 import { apiClient } from "@/lib/api-client";
 import { SearchBar } from "@/components/shared/SearchBar";
 import { ProductCard } from "@/components/shared/ProductCard";
+import { AiRecommenderWidget } from "@/components/shared/AiRecommenderWidget";
 import type { Category, PaginationMeta, Product } from "@/types/marketplace";
 
 interface ProductsResponse {
@@ -359,6 +360,10 @@ export function ExploreClient() {
 
             {/* Main Content: Sidebar + Equal-Height Product Grid */}
             <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+                <div className="mb-8">
+                    <AiRecommenderWidget compact />
+                </div>
+
                 {/* Mobile Filter Trigger + Sort Toolbar */}
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">

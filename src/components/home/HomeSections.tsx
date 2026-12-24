@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
 import { ProductCard } from "@/components/shared/ProductCard";
+import { AiRecommenderWidget } from "@/components/shared/AiRecommenderWidget";
 import { CinematicReveal } from "@/components/motion/MotionPrimitives";
 import type {
     Category,
@@ -731,6 +732,15 @@ export function HomeSections() {
                                 </p>
                             </div>
                         )}
+                    </CinematicReveal>
+                </div>
+            </section>
+
+            {/* 8.5 AI Product Concierge Section (Mandatory AI Recommendation Feature) */}
+            <section className="bg-archival-grid py-16 sm:py-20">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <CinematicReveal>
+                        <AiRecommenderWidget />
                     </CinematicReveal>
                 </div>
             </section>
