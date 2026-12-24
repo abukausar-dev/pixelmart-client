@@ -14,7 +14,7 @@ import {
     DashboardHeader,
     KpiCard,
 } from "@/components/dashboard/DashboardPrimitives";
-import { NeoBarChart } from "@/components/dashboard/NeoCharts";
+import { NeoAreaChart, NeoBarChart } from "@/components/dashboard/NeoCharts";
 import type { Product } from "@/types/marketplace";
 
 interface SellerDashboardResponse {
@@ -154,20 +154,20 @@ export default function SellerOverviewPage() {
                         />
                     </div>
 
-                    {/* Monthly Sales & Net Earnings Charts */}
+                    {/* Monthly Sales & Net Earnings Charts (Recharts) */}
                     <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
                         <NeoBarChart
                             title="Monthly Sales Volume"
                             subtitle="Verified paid digital licenses sold per month"
                             data={salesChartData}
-                            barColor="#4f46e5"
+                            color="#4f46e5"
                             emptyMessage="Monthly sales bars will appear once buyers purchase your approved products."
                         />
-                        <NeoBarChart
+                        <NeoAreaChart
                             title="Monthly Net Earnings (90%)"
                             subtitle="Your 90% creator payout after 10% platform commission"
                             data={earningsChartData}
-                            barColor="#2dd4bf"
+                            color="#2dd4bf"
                             valuePrefix="$"
                             emptyMessage="Monthly net earnings will appear after your first verified sale."
                         />

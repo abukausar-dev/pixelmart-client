@@ -14,7 +14,11 @@ import {
     DashboardHeader,
     KpiCard,
 } from "@/components/dashboard/DashboardPrimitives";
-import { NeoBarChart } from "@/components/dashboard/NeoCharts";
+import {
+    NeoAreaChart,
+    NeoBarChart,
+    NeoCategoryDonutChart,
+} from "@/components/dashboard/NeoCharts";
 
 interface AdminDashboardResponse {
     success: boolean;
@@ -103,7 +107,7 @@ export default function AdminOverviewPage() {
     }));
 
     const categoryChart = (data?.categoryDistributionChart || []).map((r) => ({
-        label: r.category.split(" ")[0] || r.category,
+        label: r.category,
         value: r.count,
     }));
 
@@ -173,13 +177,13 @@ export default function AdminOverviewPage() {
                         />
                     </div>
 
-                    {/* 3 Required MongoDB Aggregation Charts */}
+                    {/* 3 Required MongoDB Aggregation Charts (Recharts) */}
                     <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                        <NeoBarChart
+                        <NeoAreaChart
                             title="Monthly Verified Revenue"
                             subtitle="Confirmed Stripe gross revenue per month"
                             data={revenueChart}
-                            barColor="#4f46e5"
+                            color="#4f46e5"
                             valuePrefix="$"
                             emptyMessage="No verified paid orders yet."
                         />
@@ -187,17 +191,16 @@ export default function AdminOverviewPage() {
                             title="User Registrations"
                             subtitle="Monthly new account sign-ups across all roles"
                             data={userChart}
-                            barColor="#2dd4bf"
+                            color="#2dd4bf"
                             emptyMessage="No registration history available."
                         />
                     </div>
 
                     <div className="mt-6">
-                        <NeoBarChart
+                        <NeoCategoryDonutChart
                             title="Approved Catalog Distribution by Category"
                             subtitle="Active approved digital products grouped by category"
                             data={categoryChart}
-                            barColor="#a78bfa"
                             emptyMessage="No approved products found across categories."
                         />
                     </div>
