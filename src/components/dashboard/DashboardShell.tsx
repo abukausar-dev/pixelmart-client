@@ -104,15 +104,19 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
         router.push("/");
     };
 
-    const isItemActive = (href: string) => {
-        const rootHref = `/dashboard/${role}`;
-        if (href === rootHref) {
-            return pathname === rootHref;
-        }
-        return pathname === href || pathname.startsWith(`${href}/`);
-    };
+    // Pick the single most-specific matching nav item so sibling sub-routes
+    // (e.g. /products/add vs /products) never highlight simultaneously.
+    const activeNavItem = navItems
+        .filter((item) => {
+            const rootHref = `/dashboard/${role}`;
+            if (item.href === rootHref) {
+                return pathname === rootHref;
+            }
+            return pathname === item.href || pathname.startsWith(`${item.href}/`);
+        })
+        .sort((a, b) => b.href.length - a.href.length)[0];
 
-    const activeNavItem = navItems.find((item) => isItemActive(item.href));
+    const isItemActive = (href: string) => activeNavItem?.href === href;
     const currentSectionLabel = activeNavItem?.label || "Overview";
 
     const sidebarNav = (
