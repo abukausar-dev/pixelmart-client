@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Eye, EyeOff, Loader2, LogIn, ShieldCheck, Sparkles, Store, User } from "lucide-react";
-import { authClient, signIn } from "@/lib/auth-client";
+import { authClient, signIn, useSession } from "@/lib/auth-client";
 import { SessionUser } from "@/types/user";
 import { AuthCardShell } from "@/components/auth/AuthCardShell";
 
@@ -56,6 +56,7 @@ function getSafeCallbackUrl(): string | null {
 
 export default function LoginPage() {
     const router = useRouter();
+    const { data: existingSession, isPending: sessionPending } = useSession();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -63,6 +64,19 @@ export default function LoginPage() {
 
     const [submitting, setSubmitting] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
+
+    // If user already has an active session (e.g., after OAuth), route to their dashboard
+    useEffect(() => {
+        if (sessionPending) return;
+        const user = existingSession?.user as SessionUser | undefined;
+        if (!user) return;
+        if (user.status === "blocked") {
+            router.replace("/unauthorized");
+            return;
+        }
+        const role = user.role || "buyer";
+        router.replace(`/dashboard/${role}`);
+    }, [sessionPending, existingSession, router]);
 
     const handleEmailLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -124,10 +138,11 @@ export default function LoginPage() {
 
     const handleGoogleLogin = async () => {
         try {
-            const safeCallback = getSafeCallbackUrl();
+            const origin =
+                typeof window !== "undefined" ? window.location.origin : "";
             await signIn.social({
                 provider: "google",
-                callbackURL: safeCallback || "/dashboard",
+                callbackURL: `${origin}/dashboard`,
             });
         } catch {
             toast.error("Google sign-in failed to initialize.");

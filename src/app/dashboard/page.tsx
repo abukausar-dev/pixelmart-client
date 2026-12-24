@@ -2,31 +2,47 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { SessionUser } from "@/types/user";
 import { Loader2 } from "lucide-react";
 
 export default function DashboardRedirectPage() {
-    const { data: session, isPending } = useSession();
     const router = useRouter();
 
     useEffect(() => {
-        if (isPending) return;
+        let active = true;
 
-        const user = session?.user as SessionUser | undefined;
-        if (!user) {
-            router.replace("/login");
-            return;
-        }
+        const resolveSession = async () => {
+            try {
+                // Force a fresh session read (critical right after Google OAuth callback)
+                const res = await authClient.getSession({
+                    fetchOptions: { cache: "no-store" },
+                });
+                if (!active) return;
 
-        if (user.status === "blocked") {
-            router.replace("/unauthorized");
-            return;
-        }
+                const user = res.data?.user as SessionUser | undefined;
+                if (!user) {
+                    router.replace("/login");
+                    return;
+                }
 
-        const role = user.role || "buyer";
-        router.replace(`/dashboard/${role}`);
-    }, [isPending, session, router]);
+                if (user.status === "blocked") {
+                    router.replace("/unauthorized");
+                    return;
+                }
+
+                const role = user.role || "buyer";
+                router.replace(`/dashboard/${role}`);
+            } catch {
+                if (active) router.replace("/login");
+            }
+        };
+
+        void resolveSession();
+        return () => {
+            active = false;
+        };
+    }, [router]);
 
     return (
         <div className="flex min-h-[75vh] flex-col items-center justify-center gap-3">

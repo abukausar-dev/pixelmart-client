@@ -125,9 +125,11 @@ export default function RegisterPage() {
 
     const handleGoogleSignup = async () => {
         try {
+            const origin =
+                typeof window !== "undefined" ? window.location.origin : "";
             await signIn.social({
                 provider: "google",
-                callbackURL: "/dashboard",
+                callbackURL: `${origin}/dashboard`,
             });
         } catch {
             toast.error("Google sign-in could not be initiated.");

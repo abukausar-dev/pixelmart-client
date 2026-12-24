@@ -1,9 +1,21 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { nextCookies } from "better-auth/next-js";
 import { jwt } from "better-auth/plugins";
 import client, { db } from "./mongodb";
 
+const trustedOrigins = [
+    "http://localhost:3000",
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.BETTER_AUTH_URL,
+]
+    .filter((u): u is string => Boolean(u))
+    .map((u) => u.replace(/\/$/, ""));
+
 export const auth = betterAuth({
+    baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+    secret: process.env.BETTER_AUTH_SECRET,
+    trustedOrigins,
     database: mongodbAdapter(db, {
         client,
     }),
@@ -87,5 +99,6 @@ export const auth = betterAuth({
                 expirationTime: "7d",
             },
         }),
+        nextCookies(),
     ],
 });
