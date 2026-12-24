@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PixelMart — Digital Product Marketplace Client
 
-## Getting Started
+**PixelMart** is a Refined Neo-Brutalist Editorial multi-vendor Digital Product Marketplace built with **Next.js 16.5.3 (App Router, Turbopack)**, **React 19**, **Tailwind CSS v4**, **BetterAuth**, and **Framer Motion**.
 
-First, run the development server:
+- **Live Client URL:** `https://pixelmart-client.vercel.app` *(update after Vercel deployment)*
+- **Live Server API:** `https://pixelmart-server.onrender.com` *(update after Render deployment)*
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Key Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Refined Neo-Brutalist Editorial UI:** Warm Archival Paper (`#F6F4EE`), crisp `#111827` borders & hard offset shadows, `Space Grotesk` + `Plus Jakarta Sans` + `JetBrains Mono`, equal-height `aspect-[16/10]` product cards, and responsive mobile-first layouts (`375px` to `1440px+`).
+- **Dynamic Home Page (All 8+ Sections):** Hero with reusable SearchBar, 60fps GPU-composited 6-category Studio Preview reel + scroll-linked parallax pills, full-width Color-Blocked Category Marquee (2-col grid on mobile), Featured Products (`.limit(6)`), Trending Products, Recently Added, Featured Creators with Verified badges, Why Choose PixelMart + How It Works, Dynamic Customer Reviews, AI Asset Concierge, and Become a Seller CTA.
+- **URL-Synced Explore Catalog (`/explore`):** Combined backend Search, Category, Price Range, Rating, File Format, Sorting, and Backend Pagination synced directly to URL query parameters.
+- **Product Details (`/products/[id]`) & Public Creator Storefront (`/sellers/[id]`):** Interactive preview gallery, release update notes, Buy Now / Cart / Wishlist / Compare actions, verified creator badge, and verified-purchaser-only reviews CRUD.
+- **Per-User Scoped Cart, Checkout & Stripe Verification:** User-isolated Cart & 3-Product Compare store (`useSyncExternalStore`), live backend category coupon validation (`SAVE10`, `PIXEL20`), Stripe Checkout redirect, and backend-verified `/payment/success`, `/payment/failed`, and `/payment/cancelled` flows.
+- **AI Asset Concierge & 3-Product Comparison (`/compare`):** Grounded Gemini AI recommendations with per-product reasoning and a side-by-side comparison matrix highlighting **Best Value** & **Top Rated** picks.
+- **3 Role-Specific Dashboards (Reload-Safe `RoleGuard` → `AuthGuard`):**
+  - **Buyer (`/dashboard/buyer`):** Clickable aggregation KPIs, My Purchases with protected instant downloads, update notes & printable product-wise **Pay Slip**, My Reviews CRUD, Wishlist, and ImgBB Profile Editor.
+  - **Seller (`/dashboard/seller`):** Monthly sales & 90% net earnings charts, Add/Edit Product with ImgBB thumbnail & gallery upload, My Products with Admin rejection feedback, Sales ledger, 90/10 Earnings report, read-only Reviews filter, and Verified Creator Badge request.
+  - **Admin (`/dashboard/admin`):** 3 MongoDB Aggregation charts, paginated User Management with sole-active-admin guard, Seller Applications & Verification review, paginated Product Moderation with mandatory rejection feedback, read-only Order Management, sanitized Payment Audit Logs, Review Moderation, and Category Coupon Management.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Installed NPM Packages
 
-To learn more about Next.js, take a look at the following resources:
+### Production Dependencies
+- `next` (`16.5.3`) — React App Router framework with Turbopack
+- `react` (`19.3.1`) & `react-dom` (`19.3.1`) — UI runtime
+- `better-auth` (`^1.7.31`) — Email/Password + Google OAuth + JWT plugin
+- `mongodb` (`^7.10.1`) — MongoDB adapter client for BetterAuth
+- `framer-motion` (`^15.0.3`) — Viewport reveals, parallax, and spring slide tracks
+- `lucide-react` (`^1.94.0`) — Crisp editorial icon library
+- `@base-ui/react` (`^1.10.0`) & `shadcn` (`^4.24.1`) — Accessible UI primitives
+- `sonner` (`^2.0.8`) — Toast notifications
+- `class-variance-authority` (`^0.7.1`), `cn` (`^0.5.2`), `tw-animate-css` (`^1.5.0`)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Development Dependencies
+- `tailwindcss` (`4.3.3`), `@tailwindcss/turbopack` (`4.3.3`)
+- `typescript` (`^5`), `eslint` (`^10`), `eslint-config-next` (`16.5.3`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Local Setup & Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Copy `.env.example` to `.env.local` and configure your keys.
+2. Install and run:
+   ```bash
+   pnpm install
+   pnpm dev
+   ```
+3. Verify lint & production build:
+   ```bash
+   pnpm lint
+   pnpm build
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Vercel Deployment Configuration
+- **Framework Preset:** Next.js
+- **Required Env Vars:** `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_API_URL`, `MONGODB_URI`, `DB_NAME`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXT_PUBLIC_IMGBB_API_KEY`
