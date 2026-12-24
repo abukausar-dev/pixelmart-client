@@ -4,10 +4,34 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
+import { Eye, EyeOff, Loader2, LogIn, ShieldCheck, Sparkles, Store, User } from "lucide-react";
 import { authClient, signIn } from "@/lib/auth-client";
 import { SessionUser } from "@/types/user";
 import { AuthCardShell } from "@/components/auth/AuthCardShell";
+
+const DEMO_ACCOUNTS = [
+    {
+        role: "Buyer",
+        email: "buyer.alex@pixelmart.dev",
+        password: "Buyer@1234",
+        accent: "bg-[#2dd4bf]",
+        icon: User,
+    },
+    {
+        role: "Seller",
+        email: "studio.nova@pixelmart.dev",
+        password: "Seller@1234",
+        accent: "bg-[#facc15]",
+        icon: Store,
+    },
+    {
+        role: "Admin",
+        email: "admin@pixelmart.dev",
+        password: "Admin@1234",
+        accent: "bg-[#a78bfa]",
+        icon: ShieldCheck,
+    },
+] as const;
 
 /**
  * Reads and validates relative callbackUrl directly on user action
@@ -105,6 +129,13 @@ export default function LoginPage() {
         }
     };
 
+    const handleDemoFill = (demo: (typeof DEMO_ACCOUNTS)[number]) => {
+        setFormError(null);
+        setEmail(demo.email);
+        setPassword(demo.password);
+        toast.info(`${demo.role} demo credentials filled — click Sign In!`);
+    };
+
     return (
         <AuthCardShell
             badge="SECURE SIGN IN"
@@ -178,6 +209,46 @@ export default function LoginPage() {
                     )}
                 </button>
             </form>
+
+            {/* One-Click Demo Credentials Box (Portfolio & Evaluator Ready) */}
+            <div className="mt-5 rounded-xl border-[1.5px] border-[#111827] bg-[#f6f4ee] p-3.5">
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <span className="font-mono-data inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#111827]">
+                        <Sparkles className="h-3.5 w-3.5 text-[#4f46e5]" />
+                        One-Click Demo Access
+                    </span>
+                    <span className="font-mono-data text-[10px] text-slate-500">
+                        Auto-fills form
+                    </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                    {DEMO_ACCOUNTS.map((demo) => {
+                        const Icon = demo.icon;
+                        const isSelected = email === demo.email;
+                        return (
+                            <button
+                                key={demo.role}
+                                type="button"
+                                onClick={() => handleDemoFill(demo)}
+                                className={`flex flex-col items-center justify-center gap-1 rounded-lg border-[1.5px] border-[#111827] px-2 py-2 text-xs font-bold transition-all hover:-translate-y-0.5 ${
+                                    isSelected
+                                        ? `${demo.accent} text-[#111827] shadow-[2px_2px_0px_#111827]`
+                                        : "bg-white text-[#111827] hover:bg-slate-50"
+                                }`}
+                            >
+                                <span
+                                    className={`flex h-6 w-6 items-center justify-center rounded-md border border-[#111827] ${demo.accent} text-[#111827]`}
+                                >
+                                    <Icon className="h-3.5 w-3.5" />
+                                </span>
+                                <span className="font-mono-data text-[11px]">
+                                    {demo.role}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
 
             <div className="my-5 flex items-center gap-3">
                 <div className="h-[1.5px] flex-1 bg-slate-200" />

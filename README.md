@@ -7,6 +7,16 @@
 
 ---
 
+## Demo Accounts (1-Click Fill Available on `/login`)
+
+| Role | Email | Password | Highlights |
+| --- | --- | --- | --- |
+| **Admin** | `admin@pixelmart.dev` | `Admin@1234` | Full platform analytics, user/seller/product/review moderation & coupons |
+| **Seller** | `studio.nova@pixelmart.dev` | `Seller@1234` | Verified Creator studio with 4 approved products, sales & 90/10 earnings |
+| **Buyer** | `buyer.alex@pixelmart.dev` | `Buyer@1234` | Verified paid orders, protected downloads, Pay Slips, wishlist & reviews |
+
+---
+
 ## Key Features
 
 - **Refined Neo-Brutalist Editorial UI:** Warm Archival Paper (`#F6F4EE`), crisp `#111827` borders & hard offset shadows, `Space Grotesk` + `Plus Jakarta Sans` + `JetBrains Mono`, equal-height `aspect-[16/10]` product cards, and responsive mobile-first layouts (`375px` to `1440px+`).
