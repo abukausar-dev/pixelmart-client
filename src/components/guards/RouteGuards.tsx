@@ -54,22 +54,32 @@ interface RoleGuardProps {
 
 /**
  * Enforces Role-Based Access Control (RBAC) and blocks suspended accounts on the UI.
+ * Wraps AuthGuard so unauthenticated visitors redirect cleanly to /login?callbackUrl=...
  */
 export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
+    return (
+        <AuthGuard>
+            <RoleCheckInner allowedRoles={allowedRoles}>{children}</RoleCheckInner>
+        </AuthGuard>
+    );
+}
+
+function RoleCheckInner({ children, allowedRoles }: RoleGuardProps) {
     const { data: session, isPending } = useSession();
     const router = useRouter();
 
     const user = session?.user as SessionUser | undefined;
     const userRole: UserRole = user?.role || "buyer";
     const isBlocked = user?.status === "blocked";
+    const allowedKey = allowedRoles.join(",");
 
     useEffect(() => {
         if (!isPending && user) {
-            if (isBlocked || !allowedRoles.includes(userRole)) {
+            if (isBlocked || !allowedKey.split(",").includes(userRole)) {
                 router.replace("/unauthorized");
             }
         }
-    }, [isPending, user, isBlocked, userRole, allowedRoles, router]);
+    }, [isPending, user, isBlocked, userRole, allowedKey, router]);
 
     if (isPending) {
         return (
@@ -86,5 +96,5 @@ export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
         return null;
     }
 
-    return <AuthGuard>{children}</AuthGuard>;
+    return <>{children}</>;
 }
