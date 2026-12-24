@@ -15,7 +15,7 @@ export default function BuyerDashboardLayout({
                 </div>
             }
         >
-            <RoleGuard allowedRoles={["buyer", "seller", "admin"]}>
+            <RoleGuard allowedRoles={["buyer"]}>
                 <DashboardShell role="buyer">{children}</DashboardShell>
             </RoleGuard>
         </Suspense>

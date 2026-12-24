@@ -24,7 +24,12 @@ export function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false);
 
     const user = session?.user as SessionUser | undefined;
+    const isBuyer = user?.role === "buyer";
+    const showBecomeSeller = !user || isBuyer;
     const dashboardHref = `/dashboard/${user?.role || "buyer"}`;
+    const visibleNavLinks = NAV_LINKS.filter(
+        (item) => item.href !== "/become-a-seller" || showBecomeSeller
+    );
 
     const handleLogout = async () => {
         await signOut();
@@ -40,7 +45,7 @@ export function Navbar() {
 
                 {/* Desktop Nav */}
                 <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
-                    {NAV_LINKS.map((item) => {
+                    {visibleNavLinks.map((item) => {
                         const isActive =
                             item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                         return (
@@ -64,7 +69,7 @@ export function Navbar() {
                         <div className="h-9 w-36 animate-pulse rounded-lg border border-slate-300 bg-white/70" />
                     ) : user ? (
                         <>
-                            {compareCount > 0 && (
+                            {isBuyer && compareCount > 0 && (
                                 <Link
                                     href="/compare"
                                     aria-label={`Compare ${compareCount} products`}
@@ -76,20 +81,22 @@ export function Navbar() {
                                     </span>
                                 </Link>
                             )}
-                            <Link
-                                href="/checkout"
-                                aria-label={`Shopping cart with ${cartCount} items`}
-                                title="View Cart & Checkout"
-                                className="neo-btn bg-[#2dd4bf] px-3 py-2 text-[#111827]"
-                            >
-                                <ShoppingCart className="h-4 w-4 text-[#111827]" strokeWidth={2.25} />
-                                <span>Cart</span>
-                                {cartCount > 0 && (
-                                    <span className="font-mono-data rounded-full border border-[#111827] bg-[#facc15] px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#111827]">
-                                        {cartCount}
-                                    </span>
-                                )}
-                            </Link>
+                            {isBuyer && (
+                                <Link
+                                    href="/checkout"
+                                    aria-label={`Shopping cart with ${cartCount} items`}
+                                    title="View Cart & Checkout"
+                                    className="neo-btn bg-[#2dd4bf] px-3 py-2 text-[#111827]"
+                                >
+                                    <ShoppingCart className="h-4 w-4 text-[#111827]" strokeWidth={2.25} />
+                                    <span>Cart</span>
+                                    {cartCount > 0 && (
+                                        <span className="font-mono-data rounded-full border border-[#111827] bg-[#facc15] px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#111827]">
+                                            {cartCount}
+                                        </span>
+                                    )}
+                                </Link>
+                            )}
                             <Link href={dashboardHref} className="neo-btn neo-btn-yellow py-2">
                                 <LayoutDashboard className="h-4 w-4" />
                                 Dashboard
@@ -117,7 +124,7 @@ export function Navbar() {
 
                 {/* Mobile Store & Menu Toggle */}
                 <div className="flex items-center gap-2 md:hidden">
-                    {!isPending && user && (
+                    {!isPending && isBuyer && (
                         <Link
                             href="/checkout"
                             aria-label={`Shopping cart with ${cartCount} items`}
@@ -147,7 +154,7 @@ export function Navbar() {
             {mobileOpen && (
                 <div className="border-t-[1.5px] border-[#111827] bg-[#f6f4ee] px-4 py-4 md:hidden">
                     <div className="flex flex-col gap-2">
-                        {NAV_LINKS.map((item) => (
+                        {visibleNavLinks.map((item) => (
                             <Link
                                 key={item.href}
                                 href={item.href}

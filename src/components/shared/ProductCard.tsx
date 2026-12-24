@@ -3,15 +3,20 @@
 import React from "react";
 import Link from "next/link";
 import { Check, Scale, ShoppingCart, Star } from "lucide-react";
+import { useSession } from "@/lib/auth-client";
 import { getEffectivePrice, useStore } from "@/context/StoreContext";
 import type { Product } from "@/types/marketplace";
+import type { SessionUser } from "@/types/user";
 
 interface ProductCardProps {
     product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+    const { data: session } = useSession();
     const { addToCart, isInCart, toggleCompare, isInCompare } = useStore();
+    const user = session?.user as SessionUser | undefined;
+    const canShop = !user || user.role === "buyer";
 
     const inCart = isInCart(product._id);
     const inCompare = isInCompare(product._id);
@@ -122,37 +127,41 @@ export function ProductCard({ product }: ProductCardProps) {
                             View Details
                         </Link>
 
-                        <button
-                            type="button"
-                            onClick={() => addToCart(product)}
-                            aria-label={inCart ? "Already in cart" : "Add to cart"}
-                            title={inCart ? "In Cart" : "Add to Cart"}
-                            className={`neo-btn px-2.5 py-2 text-xs ${
-                                inCart ? "neo-btn-yellow" : "neo-btn-outline"
-                            }`}
-                        >
-                            {inCart ? (
-                                <Check className="h-4 w-4" />
-                            ) : (
-                                <ShoppingCart className="h-4 w-4" />
-                            )}
-                        </button>
+                        {canShop && (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={() => addToCart(product)}
+                                    aria-label={inCart ? "Already in cart" : "Add to cart"}
+                                    title={inCart ? "In Cart" : "Add to Cart"}
+                                    className={`neo-btn px-2.5 py-2 text-xs ${
+                                        inCart ? "neo-btn-yellow" : "neo-btn-outline"
+                                    }`}
+                                >
+                                    {inCart ? (
+                                        <Check className="h-4 w-4" />
+                                    ) : (
+                                        <ShoppingCart className="h-4 w-4" />
+                                    )}
+                                </button>
 
-                        <button
-                            type="button"
-                            onClick={() => toggleCompare(product)}
-                            aria-label={
-                                inCompare ? "Remove from compare" : "Add to compare"
-                            }
-                            title={inCompare ? "In Compare" : "Compare (max 3)"}
-                            className={`neo-btn px-2.5 py-2 text-xs ${
-                                inCompare
-                                    ? "bg-[#2dd4bf] text-[#111827]"
-                                    : "neo-btn-outline"
-                            }`}
-                        >
-                            <Scale className="h-4 w-4" />
-                        </button>
+                                <button
+                                    type="button"
+                                    onClick={() => toggleCompare(product)}
+                                    aria-label={
+                                        inCompare ? "Remove from compare" : "Add to compare"
+                                    }
+                                    title={inCompare ? "In Compare" : "Compare (max 3)"}
+                                    className={`neo-btn px-2.5 py-2 text-xs ${
+                                        inCompare
+                                            ? "bg-[#2dd4bf] text-[#111827]"
+                                            : "neo-btn-outline"
+                                    }`}
+                                >
+                                    <Scale className="h-4 w-4" />
+                                </button>
+                            </>
+                        )}
                     </div>
                 </div>
             </div>

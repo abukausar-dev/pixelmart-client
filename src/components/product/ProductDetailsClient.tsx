@@ -545,70 +545,82 @@ export function ProductDetailsClient() {
                                 </span>
                             </div>
 
-                            {/* Primary Buy / Cart / Wishlist / Compare Actions */}
-                            <div className="mt-5 space-y-2.5">
-                                <button
-                                    type="button"
-                                    onClick={handleBuyNow}
-                                    className="neo-btn neo-btn-primary w-full py-3 text-base"
-                                >
-                                    <Zap className="h-4 w-4" />
-                                    Buy Now — Instant Checkout
-                                </button>
-
-                                <div className="grid grid-cols-3 gap-2">
+                            {/* Primary Buy / Cart / Wishlist / Compare Actions (Buyers & Guests Only) */}
+                            {!user || user.role === "buyer" ? (
+                                <div className="mt-5 space-y-2.5">
                                     <button
                                         type="button"
-                                        onClick={handleAddToCart}
-                                        className={`neo-btn col-span-1 py-2.5 text-xs ${
-                                            inCart ? "neo-btn-yellow" : "neo-btn-outline"
-                                        }`}
+                                        onClick={handleBuyNow}
+                                        className="neo-btn neo-btn-primary w-full py-3 text-base"
                                     >
-                                        {inCart ? (
-                                            <>
-                                                <Check className="h-4 w-4" />
-                                                In Cart
-                                            </>
-                                        ) : (
-                                            <>
-                                                <ShoppingCart className="h-4 w-4" />
-                                                Add
-                                            </>
-                                        )}
+                                        <Zap className="h-4 w-4" />
+                                        Buy Now — Instant Checkout
                                     </button>
 
-                                    <button
-                                        type="button"
-                                        disabled={wishlistBusy}
-                                        onClick={handleToggleWishlist}
-                                        className={`neo-btn col-span-1 py-2.5 text-xs ${
-                                            isWishlisted
-                                                ? "bg-[#ff6b6b] text-[#111827]"
-                                                : "neo-btn-outline"
-                                        }`}
-                                    >
-                                        <Heart
-                                            className={`h-4 w-4 ${
-                                                isWishlisted ? "fill-[#111827]" : ""
+                                    <div className="grid grid-cols-3 gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={handleAddToCart}
+                                            className={`neo-btn col-span-1 py-2.5 text-xs ${
+                                                inCart ? "neo-btn-yellow" : "neo-btn-outline"
                                             }`}
-                                        />
-                                        {isWishlisted ? "Saved" : "Wishlist"}
-                                    </button>
+                                        >
+                                            {inCart ? (
+                                                <>
+                                                    <Check className="h-4 w-4" />
+                                                    In Cart
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <ShoppingCart className="h-4 w-4" />
+                                                    Add
+                                                </>
+                                            )}
+                                        </button>
 
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleCompare(product)}
-                                        className={`neo-btn col-span-1 py-2.5 text-xs ${
-                                            inCompare
-                                                ? "bg-[#a78bfa] text-[#111827]"
-                                                : "neo-btn-outline"
-                                        }`}
-                                    >
-                                        <Scale className="h-4 w-4" />
-                                        {inCompare ? "Added" : "Compare"}
-                                    </button>
+                                        <button
+                                            type="button"
+                                            disabled={wishlistBusy}
+                                            onClick={handleToggleWishlist}
+                                            className={`neo-btn col-span-1 py-2.5 text-xs ${
+                                                isWishlisted
+                                                    ? "bg-[#ff6b6b] text-[#111827]"
+                                                    : "neo-btn-outline"
+                                            }`}
+                                        >
+                                            <Heart
+                                                className={`h-4 w-4 ${
+                                                    isWishlisted ? "fill-[#111827]" : ""
+                                                }`}
+                                            />
+                                            {isWishlisted ? "Saved" : "Wishlist"}
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleCompare(product)}
+                                            className={`neo-btn col-span-1 py-2.5 text-xs ${
+                                                inCompare
+                                                    ? "bg-[#a78bfa] text-[#111827]"
+                                                    : "neo-btn-outline"
+                                            }`}
+                                        >
+                                            <Scale className="h-4 w-4" />
+                                            {inCompare ? "Added" : "Compare"}
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
+                            ) : (
+                                <div className="mt-5 rounded-xl border-[1.5px] border-[#111827] bg-[#f6f4ee] p-3.5 text-xs text-slate-700">
+                                    <p className="font-mono-data font-bold uppercase text-[#111827]">
+                                        Viewing as {user.role}
+                                    </p>
+                                    <p className="mt-1">
+                                        Purchasing, Cart, Wishlist, and Compare are reserved
+                                        for Buyer accounts.
+                                    </p>
+                                </div>
+                            )}
 
                             {/* Technical Metadata Grid */}
                             <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-200 pt-5 text-xs">

@@ -99,9 +99,9 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
     const meta = ROLE_META[role];
 
     const handleLogout = async () => {
+        router.replace("/");
         await signOut();
         toast.success("Signed out successfully.");
-        router.push("/");
     };
 
     // Pick the single most-specific matching nav item so sibling sub-routes

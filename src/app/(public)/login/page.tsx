@@ -101,11 +101,16 @@ export default function LoginPage() {
 
             toast.success(`Welcome back${user?.name ? `, ${user.name}` : ""}!`);
 
+            const role = user?.role || "buyer";
             const safeCallback = getSafeCallbackUrl();
-            if (safeCallback) {
+            const isCrossRoleDashboard =
+                safeCallback &&
+                safeCallback.startsWith("/dashboard/") &&
+                !safeCallback.startsWith(`/dashboard/${role}`);
+
+            if (safeCallback && !isCrossRoleDashboard) {
                 router.replace(safeCallback);
             } else {
-                const role = user?.role || "buyer";
                 router.replace(`/dashboard/${role}`);
             }
         } catch {
