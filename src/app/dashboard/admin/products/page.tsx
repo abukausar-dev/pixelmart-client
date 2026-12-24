@@ -10,6 +10,7 @@ import {
     ChevronRight,
     ExternalLink,
     Search,
+    Trash2,
     X,
     XCircle,
 } from "lucide-react";
@@ -96,9 +97,15 @@ export default function AdminProductsPage() {
 
     const handleModerate = async (
         productId: string,
-        status: "approved" | "rejected" | "archived",
+        action: "approved" | "rejected" | "archived" | "delete",
         reason?: string
     ) => {
+        if (action === "delete") {
+            const confirmed = window.confirm(
+                "Permanently delete this product from the marketplace? This cannot be undone."
+            );
+            if (!confirmed) return;
+        }
         setBusyId(productId);
         try {
             const res = await apiClient<{ success: boolean; message: string }>(
@@ -106,13 +113,13 @@ export default function AdminProductsPage() {
                 {
                     method: "PATCH",
                     body: {
-                        status,
+                        action,
                         ...(reason ? { rejectionReason: reason } : {}),
                     },
                     requireAuth: true,
                 }
             );
-            toast.success(res.message || `Product marked as ${status}.`);
+            toast.success(res.message || `Product action "${action}" completed.`);
             await refreshProducts();
         } catch (err) {
             toast.error(
@@ -268,6 +275,7 @@ export default function AdminProductsPage() {
                                                 {prod.status !== "archived" && (
                                                     <button
                                                         type="button"
+                                                        title="Archive product"
                                                         disabled={busyId === prod._id}
                                                         onClick={() =>
                                                             handleModerate(
@@ -280,6 +288,20 @@ export default function AdminProductsPage() {
                                                         <Archive className="h-3.5 w-3.5" />
                                                     </button>
                                                 )}
+                                                <button
+                                                    type="button"
+                                                    title="Permanently delete product"
+                                                    disabled={busyId === prod._id}
+                                                    onClick={() =>
+                                                        handleModerate(
+                                                            prod._id,
+                                                            "delete"
+                                                        )
+                                                    }
+                                                    className="neo-btn neo-btn-outline px-2.5 py-1 text-xs text-red-600"
+                                                >
+                                                    <Trash2 className="h-3.5 w-3.5" />
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>

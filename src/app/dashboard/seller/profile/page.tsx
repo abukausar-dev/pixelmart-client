@@ -3,10 +3,11 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { BadgeCheck, ExternalLink, Send } from "lucide-react";
+import { BadgeCheck, ExternalLink, Package, Send, Star } from "lucide-react";
 import { apiClient, ApiClientError } from "@/lib/api-client";
 import { ProfileEditor } from "@/components/dashboard/ProfileEditor";
 import { StatusBadge } from "@/components/dashboard/DashboardPrimitives";
+import type { Product } from "@/types/marketplace";
 
 interface SellerProfileMeta {
     _id: string;
@@ -19,6 +20,7 @@ interface SellerProfileMeta {
 
 export default function SellerProfilePage() {
     const [meta, setMeta] = useState<SellerProfileMeta | null>(null);
+    const [approvedProducts, setApprovedProducts] = useState<Product[]>([]);
     const [proofUrl, setProofUrl] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
@@ -26,15 +28,25 @@ export default function SellerProfilePage() {
         let active = true;
         const load = async () => {
             try {
-                const res = await apiClient<{
-                    success: boolean;
-                    data: SellerProfileMeta;
-                }>("/users/me", { requireAuth: true });
+                const [meRes, productsRes] = await Promise.all([
+                    apiClient<{
+                        success: boolean;
+                        data: SellerProfileMeta;
+                    }>("/users/me", { requireAuth: true }),
+                    apiClient<{
+                        success: boolean;
+                        data: Product[];
+                    }>("/products/seller/my-products", { requireAuth: true }),
+                ]);
                 if (!active) return;
-                setMeta(res.data);
-                if (res.data.sellerVerification?.proofUrl) {
-                    setProofUrl(res.data.sellerVerification.proofUrl);
+                setMeta(meRes.data);
+                if (meRes.data.sellerVerification?.proofUrl) {
+                    setProofUrl(meRes.data.sellerVerification.proofUrl);
                 }
+                const approved = (productsRes.data || []).filter(
+                    (p) => p.status === "approved"
+                );
+                setApprovedProducts(approved);
             } catch {
                 // Non-blocking
             }
@@ -167,6 +179,85 @@ export default function SellerProfilePage() {
                     )}
                 </section>
             </div>
+
+            {/* Inline Approved Product Listings Preview */}
+            <section className="neo-card bg-white p-6">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span className="neo-badge bg-[#facc15] text-[#111827]">
+                            Live Storefront Catalog
+                        </span>
+                        <h2 className="mt-2 font-display text-xl font-bold text-[#111827]">
+                            My Approved Product Listings ({approvedProducts.length})
+                        </h2>
+                    </div>
+                    <Link
+                        href="/dashboard/seller/products"
+                        className="neo-btn neo-btn-outline py-1.5 text-xs"
+                    >
+                        Manage All Products
+                    </Link>
+                </div>
+
+                {approvedProducts.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center rounded-xl border-[1.5px] border-dashed border-[#111827]/30 bg-[#f6f4ee] p-8 text-center">
+                        <Package className="h-7 w-7 text-slate-500" />
+                        <p className="mt-2 text-sm font-semibold text-[#111827]">
+                            No approved listings yet
+                        </p>
+                        <p className="mt-1 text-xs text-slate-600">
+                            Once an Admin approves your submitted digital products, they
+                            will appear live here and on your public storefront.
+                        </p>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        {approvedProducts.map((prod) => (
+                            <Link
+                                key={prod._id}
+                                href={`/products/${prod._id}`}
+                                className="group flex flex-col overflow-hidden rounded-xl border-[1.5px] border-[#111827] bg-[#f6f4ee] transition-transform hover:-translate-y-0.5"
+                            >
+                                <div className="aspect-[16/9] w-full overflow-hidden border-b-[1.5px] border-[#111827] bg-slate-100">
+                                    {prod.thumbnail && (
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        <img
+                                            src={prod.thumbnail}
+                                            alt={prod.title}
+                                            className="h-full w-full object-cover"
+                                        />
+                                    )}
+                                </div>
+                                <div className="flex flex-1 flex-col p-3.5">
+                                    <p className="line-clamp-1 font-display text-sm font-bold text-[#111827] group-hover:text-[#4f46e5]">
+                                        {prod.title}
+                                    </p>
+                                    <p className="mt-1 font-mono-data text-[11px] text-slate-600">
+                                        {prod.categoryName} · {prod.fileType}
+                                    </p>
+                                    <div className="mt-auto flex items-center justify-between pt-3 font-mono-data text-xs font-bold text-[#111827]">
+                                        <span>
+                                            $
+                                            {(prod.discountPrice || prod.price).toFixed(
+                                                2
+                                            )}
+                                        </span>
+                                        <span className="inline-flex items-center gap-2 text-[11px] text-slate-600">
+                                            <span>{prod.totalSales} sales</span>
+                                            <span className="inline-flex items-center gap-0.5 text-[#111827]">
+                                                <Star className="h-3 w-3 fill-[#facc15]" />
+                                                {prod.averageRating > 0
+                                                    ? prod.averageRating.toFixed(1)
+                                                    : "New"}
+                                            </span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                )}
+            </section>
         </div>
     );
 }

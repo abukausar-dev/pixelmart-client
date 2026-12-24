@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import {
     AlertCircle,
+    Archive,
     ExternalLink,
     Package,
     Pencil,
@@ -60,6 +61,31 @@ export default function SellerMyProductsPage() {
             active = false;
         };
     }, []);
+
+    const handleArchive = async (productId: string, title: string) => {
+        const confirmed = window.confirm(
+            `Archive "${title}"? It will be hidden from the public marketplace while preserving Buyer access.`
+        );
+        if (!confirmed) return;
+
+        try {
+            const res = await apiClient<{ success: boolean; message: string }>(
+                `/products/${productId}?mode=archive`,
+                {
+                    method: "DELETE",
+                    requireAuth: true,
+                }
+            );
+            toast.success(res.message || "Product archived.");
+            await refreshProducts();
+        } catch (err) {
+            toast.error(
+                err instanceof ApiClientError
+                    ? err.message
+                    : "Failed to archive product."
+            );
+        }
+    };
 
     const handleDelete = async (productId: string, title: string) => {
         const confirmed = window.confirm(
@@ -198,6 +224,18 @@ export default function SellerMyProductsPage() {
                                         <Pencil className="h-3.5 w-3.5" />
                                         Edit
                                     </button>
+                                    {prod.status !== "archived" && (
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                handleArchive(prod._id, prod.title)
+                                            }
+                                            className="neo-btn neo-btn-outline px-3 py-1.5 text-xs"
+                                        >
+                                            <Archive className="h-3.5 w-3.5" />
+                                            Archive
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={() =>
