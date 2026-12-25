@@ -132,6 +132,7 @@ export default function SellerOverviewPage() {
                             value={stats.totalSales}
                             subtitle="View sales ledger →"
                             icon={TrendingUp}
+                            accent="mint"
                             href="/dashboard/seller/sales"
                         />
                         <KpiCard
@@ -139,6 +140,7 @@ export default function SellerOverviewPage() {
                             value={stats.totalProducts}
                             subtitle={`${stats.approvedProducts} live · ${stats.pendingProducts} pending · ${stats.rejectedProducts} rejected`}
                             icon={Package}
+                            accent="indigo"
                             href="/dashboard/seller/products"
                         />
                         <KpiCard
@@ -150,6 +152,7 @@ export default function SellerOverviewPage() {
                             }
                             subtitle="Read customer reviews →"
                             icon={Star}
+                            accent="lavender"
                             href="/dashboard/seller/reviews"
                         />
                     </div>

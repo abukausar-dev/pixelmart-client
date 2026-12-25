@@ -145,6 +145,7 @@ export default function AdminOverviewPage() {
                             value={s.totalUsers}
                             subtitle={`${s.totalBuyers} Buyers · ${s.totalSellers} Sellers · ${s.totalAdmins} Admins`}
                             icon={Users}
+                            accent="indigo"
                             href="/dashboard/admin/users"
                         />
                         <KpiCard
@@ -152,6 +153,11 @@ export default function AdminOverviewPage() {
                             value={s.pendingSellerApplications}
                             subtitle="Pending creator reviews →"
                             icon={UserCheck}
+                            accent={
+                                s.pendingSellerApplications > 0
+                                    ? "coral"
+                                    : "lavender"
+                            }
                             href="/dashboard/admin/sellers"
                         />
                         <KpiCard
@@ -159,6 +165,7 @@ export default function AdminOverviewPage() {
                             value={s.totalProducts}
                             subtitle={`${s.approvedProducts} live · ${s.rejectedProducts} rejected`}
                             icon={Package}
+                            accent="mint"
                             href="/dashboard/admin/products"
                         />
                         <KpiCard
@@ -166,6 +173,7 @@ export default function AdminOverviewPage() {
                             value={s.pendingApprovals}
                             subtitle="Products awaiting moderation →"
                             icon={Clock}
+                            accent={s.pendingApprovals > 0 ? "coral" : "yellow"}
                             href="/dashboard/admin/products"
                         />
                         <KpiCard
@@ -173,6 +181,7 @@ export default function AdminOverviewPage() {
                             value={s.totalOrders}
                             subtitle={`${s.paidOrders} verified paid · View orders →`}
                             icon={Receipt}
+                            accent="sky"
                             href="/dashboard/admin/orders"
                         />
                     </div>

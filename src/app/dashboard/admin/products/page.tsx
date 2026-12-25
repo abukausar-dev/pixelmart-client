@@ -233,12 +233,14 @@ export default function AdminProductsPage() {
                                         <td className="px-4 py-3 text-xs text-slate-600">
                                             {new Date(prod.createdAt).toLocaleDateString()}
                                         </td>
-                                        <td className="px-4 py-3">
-                                            <div className="flex flex-wrap justify-end gap-1.5">
+                                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                                            <div className="inline-flex flex-nowrap items-center justify-end gap-1.5">
                                                 {prod.status === "approved" && (
                                                     <Link
                                                         href={`/products/${prod._id}`}
-                                                        className="neo-btn neo-btn-outline px-2.5 py-1 text-xs"
+                                                        title="View live product"
+                                                        aria-label="View live product"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-[#111827] bg-white text-[#111827] shadow-[2px_2px_0px_#111827] transition-transform hover:-translate-y-0.5 hover:bg-[#f6f4ee]"
                                                     >
                                                         <ExternalLink className="h-3.5 w-3.5" />
                                                     </Link>
@@ -246,6 +248,8 @@ export default function AdminProductsPage() {
                                                 {prod.status !== "approved" && (
                                                     <button
                                                         type="button"
+                                                        title="Approve product"
+                                                        aria-label="Approve product"
                                                         disabled={busyId === prod._id}
                                                         onClick={() =>
                                                             handleModerate(
@@ -253,29 +257,30 @@ export default function AdminProductsPage() {
                                                                 "approved"
                                                             )
                                                         }
-                                                        className="neo-btn bg-[#2dd4bf] px-2.5 py-1 text-xs text-[#111827]"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-[#111827] bg-[#2dd4bf] text-[#111827] shadow-[2px_2px_0px_#111827] transition-transform hover:-translate-y-0.5 disabled:opacity-50"
                                                     >
                                                         <CheckCircle2 className="h-3.5 w-3.5" />
-                                                        Approve
                                                     </button>
                                                 )}
                                                 {prod.status !== "rejected" && (
                                                     <button
                                                         type="button"
+                                                        title="Reject product (with reason)"
+                                                        aria-label="Reject product"
                                                         disabled={busyId === prod._id}
                                                         onClick={() =>
                                                             setRejectTarget(prod)
                                                         }
-                                                        className="neo-btn bg-[#ff6b6b] px-2.5 py-1 text-xs text-[#111827]"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-[#111827] bg-[#ff6b6b] text-[#111827] shadow-[2px_2px_0px_#111827] transition-transform hover:-translate-y-0.5 disabled:opacity-50"
                                                     >
                                                         <XCircle className="h-3.5 w-3.5" />
-                                                        Reject
                                                     </button>
                                                 )}
                                                 {prod.status !== "archived" && (
                                                     <button
                                                         type="button"
                                                         title="Archive product"
+                                                        aria-label="Archive product"
                                                         disabled={busyId === prod._id}
                                                         onClick={() =>
                                                             handleModerate(
@@ -283,7 +288,7 @@ export default function AdminProductsPage() {
                                                                 "archived"
                                                             )
                                                         }
-                                                        className="neo-btn neo-btn-outline px-2.5 py-1 text-xs"
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-[#111827] bg-[#facc15] text-[#111827] shadow-[2px_2px_0px_#111827] transition-transform hover:-translate-y-0.5 disabled:opacity-50"
                                                     >
                                                         <Archive className="h-3.5 w-3.5" />
                                                     </button>
@@ -291,6 +296,7 @@ export default function AdminProductsPage() {
                                                 <button
                                                     type="button"
                                                     title="Permanently delete product"
+                                                    aria-label="Delete product"
                                                     disabled={busyId === prod._id}
                                                     onClick={() =>
                                                         handleModerate(
@@ -298,7 +304,7 @@ export default function AdminProductsPage() {
                                                             "delete"
                                                         )
                                                     }
-                                                    className="neo-btn neo-btn-outline px-2.5 py-1 text-xs text-red-600"
+                                                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-[#111827] bg-white text-red-600 shadow-[2px_2px_0px_#111827] transition-transform hover:-translate-y-0.5 hover:bg-red-50 disabled:opacity-50"
                                                 >
                                                     <Trash2 className="h-3.5 w-3.5" />
                                                 </button>

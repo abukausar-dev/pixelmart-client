@@ -120,6 +120,7 @@ export default function BuyerOverviewPage() {
                             value={stats.totalPurchases}
                             subtitle="View completed orders →"
                             icon={ShoppingBag}
+                            accent="indigo"
                             href="/dashboard/buyer/purchases"
                         />
                         <KpiCard
@@ -127,6 +128,7 @@ export default function BuyerOverviewPage() {
                             value={stats.downloadableCount}
                             subtitle="Open download hub →"
                             icon={Download}
+                            accent="mint"
                             href="/dashboard/buyer/purchases"
                         />
                         <KpiCard
@@ -134,6 +136,7 @@ export default function BuyerOverviewPage() {
                             value={stats.totalReviews}
                             subtitle="Manage verified reviews →"
                             icon={Star}
+                            accent="lavender"
                             href="/dashboard/buyer/reviews"
                         />
                     </div>
