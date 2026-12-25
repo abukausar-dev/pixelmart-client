@@ -2,8 +2,8 @@
 
 **PixelMart** is a Refined Neo-Brutalist Editorial multi-vendor Digital Product Marketplace built with **Next.js 16.5.3 (App Router, Turbopack)**, **React 19**, **Tailwind CSS v4**, **BetterAuth**, and **Framer Motion**.
 
-- **Live Client URL:** `https://pixelmart-client.vercel.app` *(update after Vercel deployment)*
-- **Live Server API:** `https://pixelmart-server.onrender.com` *(update after Render deployment)*
+- **Live Client URL:** https://pixelmart-client-rho.vercel.app
+- **Live Server API:** https://pixelmart-server-sepia.vercel.app
 
 ---
 
@@ -24,7 +24,7 @@
 - **URL-Synced Explore Catalog (`/explore`):** Combined backend Search, Category, Price Range, Rating, File Format, Sorting, and Backend Pagination synced directly to URL query parameters.
 - **Product Details (`/products/[id]`) & Public Creator Storefront (`/sellers/[id]`):** Interactive preview gallery, release update notes, Buy Now / Cart / Wishlist / Compare actions, verified creator badge, and verified-purchaser-only reviews CRUD.
 - **Per-User Scoped Cart, Checkout & Stripe Verification:** User-isolated Cart & 3-Product Compare store (`useSyncExternalStore`), live backend category coupon validation (`SAVE10`, `PIXEL20`), Stripe Checkout redirect, and backend-verified `/payment/success`, `/payment/failed`, and `/payment/cancelled` flows.
-- **AI Asset Concierge & 3-Product Comparison (`/compare`):** Grounded Gemini AI recommendations with per-product reasoning and a side-by-side comparison matrix highlighting **Best Value** & **Top Rated** picks.
+- **Floating AI Chatbot & 3-Product Comparison (`/compare`):** Global bottom-right floating multi-turn AI Chatbot grounded in live MongoDB products, coupons, and creators, plus a side-by-side comparison matrix highlighting **Best Value** & **Top Rated** picks.
 - **3 Role-Specific Dashboards (Reload-Safe `RoleGuard` → `AuthGuard`):**
   - **Buyer (`/dashboard/buyer`):** Clickable aggregation KPIs, My Purchases with protected instant downloads, update notes & printable product-wise **Pay Slip**, My Reviews CRUD, Wishlist, and ImgBB Profile Editor.
   - **Seller (`/dashboard/seller`):** Monthly sales & 90% net earnings charts, Add/Edit Product with ImgBB thumbnail & gallery upload, My Products with Admin rejection feedback, Sales ledger, 90/10 Earnings report, read-only Reviews filter, and Verified Creator Badge request.
@@ -40,6 +40,7 @@
 - `better-auth` (`^1.7.31`) — Email/Password + Google OAuth + JWT plugin
 - `mongodb` (`^7.10.1`) — MongoDB adapter client for BetterAuth
 - `framer-motion` (`^15.0.3`) — Viewport reveals, parallax, and spring slide tracks
+- `recharts` (`^3.11.3`) — Interactive Area, Bar, and Donut dashboard analytics charts
 - `lucide-react` (`^1.94.0`) — Crisp editorial icon library
 - `@base-ui/react` (`^1.10.0`) & `shadcn` (`^4.24.1`) — Accessible UI primitives
 - `sonner` (`^2.0.8`) — Toast notifications
